@@ -23,7 +23,7 @@ export function AuthorizeDomainModal({ onClose, onAuthorize }: AuthorizeDomainMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-[#111a2c] p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-xl border border-slate-800 bg-[#0e1526] p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-white">Autorizar dominio</h2>
           <button onClick={onClose} className="text-slate-400 hover:text-white" aria-label="Cerrar">
@@ -39,7 +39,7 @@ export function AuthorizeDomainModal({ onClose, onAuthorize }: AuthorizeDomainMo
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
             placeholder="ejemplo.com"
-            className="w-full rounded-lg border border-slate-700 bg-[#0b1220] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none"
+            className="w-full rounded-lg border border-slate-700 bg-[#0a0f1a] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none"
             autoFocus
           />
           {error && <p className="text-sm text-red-400">{error}</p>}
@@ -53,7 +53,7 @@ export function AuthorizeDomainModal({ onClose, onAuthorize }: AuthorizeDomainMo
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-lg bg-teal-400 py-2 text-sm font-semibold text-slate-900 hover:bg-teal-300"
+              className="flex-1 rounded-lg bg-teal-500 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400"
             >
               Autorizar
             </button>

@@ -13,6 +13,8 @@ interface ScoreGaugeProps {
 export function ScoreGauge({ score, size = 104, label }: ScoreGaugeProps) {
   const color = riskColor(score)
   const deg = Math.max(0, Math.min(100, score)) * 3.6
+  const thickness = size <= 90 ? 7 : 10
+  const textSizeClass = size <= 90 ? 'text-xl' : 'text-3xl'
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -22,14 +24,13 @@ export function ScoreGauge({ score, size = 104, label }: ScoreGaugeProps) {
           width: size,
           height: size,
           background: `conic-gradient(${color} ${deg}deg, #1e293b ${deg}deg)`,
-          filter: `drop-shadow(0 0 18px ${color}40)`,
         }}
       >
         <div
-          className="absolute flex flex-col items-center justify-center rounded-full bg-[#0f1729]"
-          style={{ width: size - 16, height: size - 16 }}
+          className="absolute flex flex-col items-center justify-center rounded-full bg-[#0a0f1a]"
+          style={{ width: size - thickness * 2, height: size - thickness * 2 }}
         >
-          <span className="text-3xl font-bold text-white">{score}</span>
+          <span className={`${textSizeClass} font-semibold text-white`}>{score}</span>
           {label && <span className="text-[10px] uppercase tracking-wide text-slate-400">{label}</span>}
         </div>
       </div>

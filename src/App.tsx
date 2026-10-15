@@ -5,6 +5,7 @@ import { AppShell } from './layouts/AppShell'
 import { LoginPage } from './pages/LoginPage'
 import { DashboardIndex } from './pages/DashboardIndex'
 import { DomainView } from './pages/DomainView'
+import { AlertsPage } from './pages/AlertsPage'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<AppShell />}>
               <Route index element={<DashboardIndex />} />
+              <Route path="alerts" element={<AlertsPage />} />
               <Route path=":domainId" element={<DomainView />} />
             </Route>
           </Route>
