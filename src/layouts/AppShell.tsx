@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronUp, LogOut, Plus, ShieldCheck } from 'lucide-react'
-import { useAuth, type Role } from '../auth/AuthContext'
+import { ChevronDown, ChevronUp, FileText, LogOut, Plus, ShieldCheck } from 'lucide-react'
+import { ROLE_LABELS, useAuth, type Role } from '../auth/AuthContext'
 import { AuthorizeDomainModal } from '../components/AuthorizeDomainModal'
 import { RiskBadge } from '../components/Badges'
 import { CATEGORY_LABELS, initialDomains, riskFromScore, type CategoryKey, type Domain } from '../data/mockData'
@@ -20,14 +20,7 @@ export interface DashboardContext {
   canScan: boolean
 }
 
-type SectionKey = 'dashboards' | 'dataCollection' | 'users' | 'administration'
-
-const ROLE_LABELS: Record<Role, string> = {
-  admin: 'Administrador',
-  editor: 'Editor',
-  user: 'Usuario',
-  viewer: 'Solo lectura',
-}
+type SectionKey = 'dashboards' | 'dataCollection' | 'administration'
 
 const DATA_COLLECTION_MODULES = [
   'crt.sh / amass',
@@ -49,7 +42,6 @@ export function AppShell() {
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     dashboards: true,
     dataCollection: false,
-    users: false,
     administration: false,
   })
 
@@ -57,6 +49,7 @@ export function AppShell() {
   const canScan = role !== 'viewer'
   const canAuthorizeDomain = role === 'admin' || role === 'editor'
   const canManageModules = role === 'admin' || role === 'editor'
+  const canAccessReports = role === 'admin' || role === 'editor'
   const canAccessUsers = role === 'admin'
 
   function toggleSection(key: SectionKey) {
@@ -224,21 +217,31 @@ export function AppShell() {
             )}
           </NavLink>
 
+          {canAccessReports && (
+            <NavLink
+              to="/dashboard/reports"
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
+                  isActive ? 'bg-slate-800/60 text-white' : 'text-slate-300 hover:bg-slate-800/40'
+                }`
+              }
+            >
+              <FileText className="h-4 w-4" />
+              <span>Reportes</span>
+            </NavLink>
+          )}
+
           {canAccessUsers && (
-            <div>
-              <button
-                onClick={() => toggleSection('users')}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800/40"
-              >
-                <span>Users & Groups</span>
-                <ChevronDown className={`h-4 w-4 transition-transform ${openSections.users ? '' : '-rotate-90'}`} />
-              </button>
-              {openSections.users && (
-                <p className="px-2 pb-2 text-xs text-slate-500">
-                  Próximamente: gestión de analistas y roles de acceso.
-                </p>
-              )}
-            </div>
+            <NavLink
+              to="/dashboard/users"
+              className={({ isActive }) =>
+                `flex items-center justify-between rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
+                  isActive ? 'bg-slate-800/60 text-white' : 'text-slate-300 hover:bg-slate-800/40'
+                }`
+              }
+            >
+              <span>Users & Groups</span>
+            </NavLink>
           )}
 
           {canManageModules && (
