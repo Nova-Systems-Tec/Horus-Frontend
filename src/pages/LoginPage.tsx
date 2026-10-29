@@ -13,9 +13,9 @@ export function LoginPage() {
   const [error, setError] = useState('')
   const [forgotMessage, setForgotMessage] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (login(email, password)) {
+    if (await login(email, password)) {
       const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard'
       navigate(redirectTo, { replace: true })
     } else {

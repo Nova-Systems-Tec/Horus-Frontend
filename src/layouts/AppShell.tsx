@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp, FileText, LogOut, Plus, ShieldCheck } from 'lucide-react'
 import { ROLE_LABELS, useAuth, type Role } from '../auth/AuthContext'
 import { AuthorizeDomainModal } from '../components/AuthorizeDomainModal'
 import { RiskBadge } from '../components/Badges'
-import { CATEGORY_LABELS, initialDomains, riskFromScore, type CategoryKey, type Domain } from '../data/mockData'
+import { CATEGORY_LABELS, type CategoryKey, type Domain } from '../data/mockData'
+import { api } from '../api'
 
 export interface ModuleConfig {
   key: CategoryKey
@@ -13,7 +14,7 @@ export interface ModuleConfig {
 
 export interface DashboardContext {
   domains: Domain[]
-  runScan: (domainId: string) => void
+  runScan: (domainId: string) => Promise<void>
   scanningId: string | null
   moduleConfig: ModuleConfig[]
   role: Role | null
@@ -33,7 +34,8 @@ const DATA_COLLECTION_MODULES = [
 export function AppShell() {
   const { userEmail, role, logout } = useAuth()
   const navigate = useNavigate()
-  const [domains, setDomains] = useState<Domain[]>(initialDomains)
+  const [domains, setDomains] = useState<Domain[]>([])
+  const [loadError, setLoadError] = useState('')
   const [showAuthorize, setShowAuthorize] = useState(false)
   const [scanningId, setScanningId] = useState<string | null>(null)
   const [moduleConfig, setModuleConfig] = useState<ModuleConfig[]>(
@@ -73,54 +75,53 @@ export function AppShell() {
     })
   }
 
+  async function reloadDomains() {
+    try {
+      setDomains(await api.listDomains())
+      setLoadError('')
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'No se pudo cargar la informaciÃ³n.')
+    }
+  }
+
+  useEffect(() => {
+    void reloadDomains()
+  }, [])
+
   const alertsCount = domains.flatMap((d) => d.findings).filter((f) => f.severity === 'Alta').length
 
-  function handleAuthorize(domainName: string) {
+  async function handleAuthorize(domainName: string) {
     if (!canAuthorizeDomain) return
-    const id = domainName.replace(/\./g, '-')
-    if (domains.some((d) => d.id === id)) {
+    try {
+      const created = await api.authorizeDomain(domainName)
+      await reloadDomains()
       setShowAuthorize(false)
-      navigate(`/dashboard/${id}`)
-      return
+      navigate(`/dashboard/${created.id}`)
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'No se pudo autorizar el dominio.')
+      setShowAuthorize(false)
     }
-    const newDomain: Domain = {
-      id,
-      name: domainName,
-      score: 0,
-      riskLabel: 'Bajo',
-      categories: { infraestructura: 0, identidad: 0, configuracion: 0, fugas: 0 },
-      findings: [],
-      history: [],
-      lastScan: 'Sin escanear',
-    }
-    setDomains((prev) => [...prev, newDomain])
-    setShowAuthorize(false)
-    navigate(`/dashboard/${id}`)
   }
 
-  function runScan(domainId: string) {
+  async function runScan(domainId: string) {
     if (!canScan) return
     setScanningId(domainId)
-    window.setTimeout(() => {
-      setDomains((prev) =>
-        prev.map((d) => {
-          if (d.id !== domainId) return d
-          const jitter = Math.floor(Math.random() * 7) - 3
-          const nextScore = Math.max(0, Math.min(100, d.score + jitter || Math.floor(Math.random() * 40)))
-          const today = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
-          return {
-            ...d,
-            score: nextScore,
-            riskLabel: riskFromScore(nextScore),
-            history: [...d.history, { date: today, score: nextScore }].slice(-6),
-            lastScan: new Date().toLocaleString('es-MX'),
-          }
-        }),
-      )
+    try {
+      const { scanId } = await api.startScan(domainId)
+      // El collector puede tardar varios minutos: se consulta el estado cada 3 s.
+      for (;;) {
+        await new Promise((r) => window.setTimeout(r, 3000))
+        const { status } = await api.scanStatus(scanId)
+        if (status === 'completado') break
+        if (status === 'fallido') throw new Error('El escaneo fallÃ³. Revisa el worker del collector.')
+      }
+      await reloadDomains()
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'Error al escanear.')
+    } finally {
       setScanningId(null)
-    }, 1400)
+    }
   }
-
   function handleLogout() {
     logout()
     navigate('/login', { replace: true })
@@ -325,6 +326,11 @@ export function AppShell() {
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">
+          {loadError && (
+            <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+              {loadError}
+            </div>
+          )}
           <Outlet context={{ domains, runScan, scanningId, moduleConfig, role, canScan } satisfies DashboardContext} />
         </main>
       </div>

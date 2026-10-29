@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { api, tokenStore } from '../api'
 
 export type Role = 'admin' | 'editor' | 'user' | 'viewer'
 
@@ -41,7 +42,7 @@ interface AuthContextValue {
   userEmail: string | null
   role: Role | null
   accounts: DemoAccount[]
-  login: (email: string, password: string) => boolean
+  login: (email: string, password: string) => Promise<boolean>
   logout: () => void
   addAccount: (account: AccountInput) => { ok: true } | { ok: false; error: string }
   updateAccount: (
@@ -74,18 +75,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<StoredSession | null>(() => readSession())
   const [accounts, setAccounts] = useState<DemoAccount[]>(DEFAULT_ACCOUNTS)
 
-  function login(email: string, password: string) {
-    const account = accounts.find(
-      (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password,
-    )
-    if (!account) return false
-    const next: StoredSession = { email: account.email, role: account.role }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    setSession(next)
-    return true
+  async function login(email: string, password: string) {
+    try {
+      const res = await api.login(email.trim(), password)
+      tokenStore.set(res.token)
+      const next: StoredSession = { email: res.username, role: res.role }
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      setSession(next)
+      return true
+    } catch {
+      return false
+    }
   }
 
   function logout() {
+    tokenStore.clear()
     sessionStorage.removeItem(STORAGE_KEY)
     setSession(null)
   }
