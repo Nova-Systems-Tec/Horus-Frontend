@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronUp, FileText, LogOut, Plus, ShieldCheck } from 'lucide-react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { ChevronDown, ChevronUp, FileText, LayoutDashboard, LogOut, Plus, ShieldCheck } from 'lucide-react'
 import { ROLE_LABELS, useAuth, type Role } from '../auth/AuthContext'
 import { AuthorizeDomainModal } from '../components/AuthorizeDomainModal'
 import { RiskBadge } from '../components/Badges'
@@ -19,6 +19,8 @@ export interface DashboardContext {
   moduleConfig: ModuleConfig[]
   role: Role | null
   canScan: boolean
+  canAuthorizeDomain: boolean
+  openAuthorizeModal: () => void
 }
 
 type SectionKey = 'dashboards' | 'dataCollection' | 'administration'
@@ -80,7 +82,7 @@ export function AppShell() {
       setDomains(await api.listDomains())
       setLoadError('')
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'No se pudo cargar la informaciÃ³n.')
+      setLoadError(e instanceof Error ? e.message : 'No se pudo cargar la información.')
     }
   }
 
@@ -113,7 +115,7 @@ export function AppShell() {
         await new Promise((r) => window.setTimeout(r, 3000))
         const { status } = await api.scanStatus(scanId)
         if (status === 'completado') break
-        if (status === 'fallido') throw new Error('El escaneo fallÃ³. Revisa el worker del collector.')
+        if (status === 'fallido') throw new Error('El escaneo falló. Revisa el worker del collector.')
       }
       await reloadDomains()
     } catch (e) {
@@ -122,6 +124,7 @@ export function AppShell() {
       setScanningId(null)
     }
   }
+
   function handleLogout() {
     logout()
     navigate('/login', { replace: true })
@@ -130,7 +133,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen bg-[#0a0f1a]">
       <aside className="flex w-72 shrink-0 flex-col border-r border-slate-800 bg-[#0e1526] p-4">
-        <div className="mb-6 flex items-center gap-2.5 px-2">
+        <Link to="/dashboard" className="mb-6 flex items-center gap-2.5 px-2 transition hover:opacity-90">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/10 ring-1 ring-teal-500/30">
             <ShieldCheck className="h-5 w-5 text-teal-400" />
           </div>
@@ -138,9 +141,29 @@ export function AppShell() {
             <p className="font-display text-sm font-semibold text-white">Horus Monitoring</p>
             <p className="text-xs text-slate-500">Superficie de ataque</p>
           </div>
-        </div>
+        </Link>
 
         <nav className="flex-1 space-y-1 overflow-y-auto">
+          <NavLink
+            to="/dashboard"
+            end
+            className={({ isActive }) =>
+              `flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-500/30'
+                  : 'text-slate-300 hover:bg-slate-800/40 hover:text-white'
+              }`
+            }
+          >
+            <span className="flex items-center gap-2">
+              <LayoutDashboard className="h-4 w-4 text-teal-400" />
+              <span>Home</span>
+            </span>
+            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+              {domains.length}
+            </span>
+          </NavLink>
+
           <div>
             <button
               onClick={() => toggleSection('dashboards')}
@@ -331,7 +354,20 @@ export function AppShell() {
               {loadError}
             </div>
           )}
-          <Outlet context={{ domains, runScan, scanningId, moduleConfig, role, canScan } satisfies DashboardContext} />
+          <Outlet
+            context={
+              {
+                domains,
+                runScan,
+                scanningId,
+                moduleConfig,
+                role,
+                canScan,
+                canAuthorizeDomain,
+                openAuthorizeModal: () => setShowAuthorize(true),
+              } satisfies DashboardContext
+            }
+          />
         </main>
       </div>
 
