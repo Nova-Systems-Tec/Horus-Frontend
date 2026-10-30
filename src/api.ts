@@ -3,6 +3,7 @@ import type { Role } from './auth/AuthContext'
 
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 const TOKEN_KEY = 'osint-portal-token'
+const SESSION_KEY = 'osint-portal-auth'
 
 export const tokenStore = {
   get: () => sessionStorage.getItem(TOKEN_KEY),
@@ -29,13 +30,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   })
   if (!res.ok) {
+    // Sesión vencida o token inválido: se limpia y se vuelve al login.
+    if (res.status === 401 && token && path !== '/auth/login') {
+      tokenStore.clear()
+      sessionStorage.removeItem(SESSION_KEY)
+      window.location.assign('/login')
+    }
     let detail = res.statusText
     try {
       detail = (await res.json()).detail ?? detail
     } catch {
       /* respuesta sin JSON */
     }
-    throw new ApiError(res.status, typeof detail === 'string' ? detail : 'Error de la API')
+    throw new ApiError(res.status, typeof detail === 'string' ? detail : 'Datos inválidos.')
   }
   return res.json() as Promise<T>
 }
@@ -44,6 +51,13 @@ export interface LoginResponse {
   token: string
   username: string
   role: Role
+}
+
+export interface ApiUser {
+  id: number
+  username: string
+  role: Role
+  createdAt: string
 }
 
 export type ScanStatus = 'en_progreso' | 'completado' | 'fallido'
@@ -57,5 +71,9 @@ export const api = {
   startScan: (domainId: string) =>
     request<{ scanId: number; status: ScanStatus }>(`/domains/${domainId}/scan`, { method: 'POST' }),
   scanStatus: (scanId: number) => request<{ scanId: number; status: ScanStatus }>(`/scans/${scanId}`),
+  listUsers: () => request<ApiUser[]>('/users'),
+  createUser: (data: { username: string; password: string; role: Role }) =>
+    request<ApiUser>('/users', { method: 'POST', body: JSON.stringify(data) }),
+  updateUser: (id: number, data: { username?: string; password?: string; role?: Role }) =>
+    request<ApiUser>(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
 }
-
