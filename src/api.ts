@@ -76,4 +76,6 @@ export const api = {
     request<ApiUser>('/users', { method: 'POST', body: JSON.stringify(data) }),
   updateUser: (id: number, data: { username?: string; password?: string; role?: Role }) =>
     request<ApiUser>(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteUser: (id: number) =>
+    request<{ ok: boolean; deletedId: number; username: string }>(`/users/${id}`, { method: 'DELETE' }),
 }
