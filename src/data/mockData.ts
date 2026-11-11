@@ -23,6 +23,7 @@ export interface Domain {
   findings: Finding[]
   history: HistoryPoint[]
   lastScan: string
+  scanStatus?: 'en_progreso' | 'completado' | 'fallido' | null
 }
 
 export const CATEGORY_LABELS: Record<CategoryKey, string> = {
