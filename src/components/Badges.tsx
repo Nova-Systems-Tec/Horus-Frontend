@@ -7,6 +7,7 @@ const SEVERITY_STYLES: Record<Severity, string> = {
 }
 
 const RISK_STYLES: Record<RiskLabel, string> = {
+  Crítico: 'bg-rose-600/20 text-rose-400 border border-rose-600/40',
   Alto: 'bg-red-500/15 text-red-400 border border-red-500/30',
   Medio: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
   Bajo: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',

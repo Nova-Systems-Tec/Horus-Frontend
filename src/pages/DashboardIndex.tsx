@@ -61,6 +61,7 @@ export function DashboardIndex() {
       : 0
   const globalRisk = riskFromScore(globalScore)
 
+  const criticalRiskDomains = domains.filter((d) => d.riskLabel === 'Crítico').length
   const highRiskDomains = domains.filter((d) => d.riskLabel === 'Alto').length
   const mediumRiskDomains = domains.filter((d) => d.riskLabel === 'Medio').length
   const lowRiskDomains = domains.filter((d) => d.riskLabel === 'Bajo').length
@@ -203,7 +204,10 @@ export function DashboardIndex() {
             </div>
           </div>
 
-          <div className="mt-4 flex items-center gap-2 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md bg-rose-600/10 px-2.5 py-1 font-medium text-rose-400">
+              {criticalRiskDomains} Crítico
+            </span>
             <span className="rounded-md bg-red-500/10 px-2.5 py-1 font-medium text-red-400">
               {highRiskDomains} Alto
             </span>

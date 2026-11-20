@@ -1,6 +1,14 @@
 export type Severity = 'Alta' | 'Media' | 'Baja'
-export type RiskLabel = 'Alto' | 'Medio' | 'Bajo'
+export type RiskLabel = 'Crítico' | 'Alto' | 'Medio' | 'Bajo'
 export type CategoryKey = 'infraestructura' | 'identidad' | 'configuracion' | 'fugas'
+
+// Umbrales únicos de clasificación de riesgo, reusados por riskFromScore, ScoreGauge y los badges.
+export const RISK_THRESHOLDS: { label: RiskLabel; min: number }[] = [
+  { label: 'Crítico', min: 80 },
+  { label: 'Alto', min: 60 },
+  { label: 'Medio', min: 30 },
+  { label: 'Bajo', min: 0 },
+]
 
 export interface Finding {
   id: string
@@ -34,9 +42,7 @@ export const CATEGORY_LABELS: Record<CategoryKey, string> = {
 }
 
 export function riskFromScore(score: number): RiskLabel {
-  if (score >= 60) return 'Alto'
-  if (score >= 30) return 'Medio'
-  return 'Bajo'
+  return (RISK_THRESHOLDS.find((t) => score >= t.min) ?? RISK_THRESHOLDS[RISK_THRESHOLDS.length - 1]).label
 }
 
 export const initialDomains: Domain[] = [

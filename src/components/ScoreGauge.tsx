@@ -1,7 +1,15 @@
+import { RISK_THRESHOLDS } from '../data/mockData'
+
+const RISK_COLORS: Record<string, string> = {
+  Crítico: '#dc2626',
+  Alto: '#f87171',
+  Medio: '#fbbf24',
+  Bajo: '#34d399',
+}
+
 function riskColor(score: number) {
-  if (score >= 60) return '#f87171' // alto
-  if (score >= 30) return '#fbbf24' // medio
-  return '#34d399' // bajo
+  const { label } = RISK_THRESHOLDS.find((t) => score >= t.min) ?? RISK_THRESHOLDS[RISK_THRESHOLDS.length - 1]
+  return RISK_COLORS[label]
 }
 
 interface ScoreGaugeProps {
