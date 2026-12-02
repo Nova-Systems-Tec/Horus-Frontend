@@ -2,6 +2,7 @@ import { Navigate, useOutletContext } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { RiskBadge } from '../components/Badges'
+import { AiReportPanel } from '../components/AiReportPanel'
 import type { DashboardContext } from '../layouts/AppShell'
 
 export function ReportsPage() {
@@ -87,6 +88,8 @@ export function ReportsPage() {
           </tbody>
         </table>
       </div>
+
+      <AiReportPanel domains={domains} />
     </div>
   )
 }

@@ -60,6 +60,15 @@ export interface ApiUser {
   createdAt: string
 }
 
+export interface ReportResponse {
+  markdown: string
+  generatedBy: 'groq' | 'plantilla'
+  model: string | null
+  generatedAt: string
+  scope: string
+  notice: string | null
+}
+
 export type ScanStatus = 'en_progreso' | 'completado' | 'fallido'
 
 export const api = {
@@ -71,6 +80,11 @@ export const api = {
   startScan: (domainId: string) =>
     request<{ scanId: number; status: ScanStatus }>(`/domains/${domainId}/scan`, { method: 'POST' }),
   scanStatus: (scanId: number) => request<{ scanId: number; status: ScanStatus }>(`/scans/${scanId}`),
+  generateReport: (domainId: string | null) =>
+    request<ReportResponse>('/reports', {
+      method: 'POST',
+      body: JSON.stringify({ domainId: domainId === null ? null : Number(domainId) }),
+    }),
   listUsers: () => request<ApiUser[]>('/users'),
   createUser: (data: { username: string; password: string; role: Role }) =>
     request<ApiUser>('/users', { method: 'POST', body: JSON.stringify(data) }),
