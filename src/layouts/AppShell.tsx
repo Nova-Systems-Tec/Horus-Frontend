@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronUp, FileText, LayoutDashboard, LogOut, Plus, ShieldCheck } from 'lucide-react'
+import { ChevronDown, ChevronUp, LayoutDashboard, LogOut, Plus, ShieldCheck } from 'lucide-react'
 import { ROLE_LABELS, useAuth, type Role } from '../auth/AuthContext'
 import { AuthorizeDomainModal } from '../components/AuthorizeDomainModal'
 import { RiskBadge } from '../components/Badges'
@@ -245,12 +245,11 @@ export function AppShell() {
             <NavLink
               to="/dashboard/reports"
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
+                `flex items-center justify-between rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
                   isActive ? 'bg-slate-800/60 text-white' : 'text-slate-300 hover:bg-slate-800/40'
                 }`
               }
             >
-              <FileText className="h-4 w-4" />
               <span>Reportes</span>
             </NavLink>
           )}
